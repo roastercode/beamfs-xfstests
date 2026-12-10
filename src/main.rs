@@ -330,6 +330,7 @@ deploy   put the newest image and this repo's tools on a node,\n\
          \x20 XFSTESTS_FSTYP          filesystem to test, default beamfs\n\
          \x20 XFSTESTS_NODES          name:host:test_dev:scratch_dev, comma separated\n\
          \x20 XFSTESTS_NO_RESUME      start over instead of resuming\n\
+         \x20 BEAMFS_BELL             local or terminal: where the bell rings; terminal over ssh\n\
          \x20 BEAMFS_NO_BELL          same as --no-bell, for a whole shell\n\
          \x20 XFSTESTS_BPF            a script from --probes, attached per test\n\
          \x20 XFSTESTS_BPF_SCRIPTS    where to look for them\n\

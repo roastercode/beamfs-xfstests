@@ -52,8 +52,8 @@ const PLAYERS: &[(&str, &[&str])] = &[
 ///
 /// Silent when stdin is not a terminal -- under a scheduler or a pipe
 /// there is nobody to press anything and the loop would never end --
-/// and when BEAMFS_NO_BELL is set, for a run over a connection where
-/// the sound would land on the wrong machine.
+/// and when BEAMFS_NO_BELL is set. Over ssh the chime is the bell of
+/// the operator's terminal instead (see `ring_once`).
 pub fn ring_until_acknowledged() {
     if std::env::var_os("BEAMFS_NO_BELL").is_some() || !stdin_is_a_terminal() {
         return;
@@ -91,8 +91,31 @@ fn stdin_is_a_terminal() -> bool {
         .unwrap_or(false)
 }
 
+/// Whether the chime goes to the operator's terminal rather than to
+/// this machine's speakers. `BEAMFS_BELL=local` or `terminal` decides;
+/// otherwise a run reached over ssh rings where the operator sits.
+fn remote_ring(bell: Option<&str>, over_ssh: bool) -> bool {
+    match bell {
+        Some("local") => false,
+        Some("terminal") => true,
+        _ => over_ssh,
+    }
+}
+
 /// One chime, spawned and not waited for.
+///
+/// Over ssh the speakers of this machine are in another room: the lab
+/// is driven from the Mac, and spartian's sound comes out of a screen
+/// nobody is looking at. The BEL character travels with the output
+/// instead, and the far end decides how to sound it.
 fn ring_once() {
+    let bell = std::env::var("BEAMFS_BELL").ok();
+    if remote_ring(bell.as_deref(), std::env::var_os("SSH_CONNECTION").is_some()) {
+        let mut out = std::io::stdout();
+        let _ = out.write_all(b"\x07");
+        let _ = out.flush();
+        return;
+    }
     for (prog, args) in PLAYERS {
         // Feed the wav on stdin: no temporary file to write, name or
         // clean up, and nothing left behind if the process is killed
@@ -120,5 +143,22 @@ fn ring_once() {
             let _ = child.wait();
         });
         return;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::remote_ring;
+
+    /// Over ssh the terminal rings; locally the speakers; the variable
+    /// wins either way, and an unknown value is ignored.
+    #[test]
+    fn over_ssh_the_terminal_rings() {
+        assert!(remote_ring(None, true));
+        assert!(!remote_ring(None, false));
+        assert!(!remote_ring(Some("local"), true));
+        assert!(remote_ring(Some("terminal"), false));
+        assert!(remote_ring(Some("ailleurs"), true));
+        assert!(!remote_ring(Some("ailleurs"), false));
     }
 }

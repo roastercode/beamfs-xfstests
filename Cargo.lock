@@ -36,7 +36,7 @@ dependencies = [
 
 [[package]]
 name = "beamfs-xfstests"
-version = "2.9.2"
+version = "2.9.3"
 dependencies = [
  "beamfs-upstream",
  "liveblock",

@@ -11,6 +11,14 @@ on the commit they point to. From the next version on, each version adds
 its entry, written with the change, and the README carries the latest
 entries.
 
+## [2.9.3] - 2026-12-10
+
+- Over ssh the bell rings at the operator's terminal: the BEL character
+  goes out with the output every four seconds until Return, as the chime
+  did, and the far end sounds it. The lab is driven from the Mac, and
+  spartian's speakers are a screen nobody watches. BEAMFS_BELL=local or
+  terminal forces one or the other.
+
 ## [2.9.2] - 2026-10-24
 
 - `--version` (`-V`) prints the version and exits; every other
